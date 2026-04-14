@@ -1,0 +1,36 @@
+name: Auto Deploy to InfinityFree
+
+on:
+  push:
+    branches:
+      - main  # سيتم النقل بمجرد رفع أي كود على فرع main
+  workflow_dispatch:  # يسمح بتشغيل يدوي من GitHub
+
+jobs:
+  web-deploy:
+    name: Deploy Files
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v3
+
+    - name: Sync via FTP
+      uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+      with:
+        server: ${{ secrets.FTP_SERVER }}
+        username: ${{ secrets.FTP_USERNAME }}
+        password: ${{ secrets.FTP_PASSWORD }}
+        local-dir: ./new-project/  # مسار المجلد الذي يحتوي على الملفات المراد رفعها
+        server-dir: /necibaestithics.gt.tc/htdocs/  # المسار الصحيح للموقع على السيرفر
+        exclude: |
+          **/.git*
+          **/.gitignore
+          **/node_modules/**
+          **/.github/**
+          **/*.md
+          **/*.ps1
+          **/database-connection-info.txt
+          **/infinity-free-upload/**
+          **/client/**
+        delete-allowed: false
+        state-name: .ftp-deploy-state.json
